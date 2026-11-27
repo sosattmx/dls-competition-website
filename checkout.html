@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Checkout — ALWStrong</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Checkout Page Styles */
+    body {
+      background: #0e0e0e;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 40px;
+      position: fixed;
+      width: 100%;
+      background: rgba(0,0,0,0.85);
+      z-index: 1000;
+    }
+
+    nav a {
+      color: lightgreen;
+      text-decoration: none;
+      font-weight: bold;
+      margin-left: 20px;
+    }
+
+    .logo img {
+      height: 40px;
+      max-width:90px;
+    }
+
+    .checkout {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 180px 20px 80px; /* top padding to clear navbar */
+    }
+
+    .checkout h2 {
+      text-align: center;
+      font-size: 36px;
+      margin-bottom: 40px;
+      color: lightgreen;
+    }
+
+    #cart-items {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #141414;
+      padding: 15px;
+      border: 1px solid lightgreen;
+      border-radius: 5px;
+    }
+
+    .cart-item button {
+      background: black;
+      color: lightgreen;
+      border: 1px solid lightgreen;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-weight: bold;
+      border-radius: 3px;
+    }
+
+    .cart-summary {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    #discount {
+      padding: 10px;
+      width: 200px;
+      border: 1px solid lightgreen;
+      border-radius: 3px;
+      background: #0e0e0e;
+      color: white;
+    }
+
+    .cart-summary button {
+      padding: 10px 15px;
+      background: black;
+      color: lightgreen;
+      border: 1px solid lightgreen;
+      cursor: pointer;
+      font-weight: bold;
+      border-radius: 3px;
+      margin-top: 5px;
+    }
+
+    #total {
+      font-size: 20px;
+      font-weight: bold;
+      margin-top: 10px;
+      color: lightgreen;
+    }
+
+    @media (max-width: 600px){
+      .cart-item {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .cart-summary {
+        width: 100%;
+      }
+
+      #discount {
+        width: 100%;
+      }
+    }
+
+    /* Pixel Dinosaur Background */
+    #dino-field {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .dino {
+      position: absolute;
+      left: -20px;
+      width: 20px;
+      height: 20px;
+      animation: moveRight linear forwards;
+      display: grid;
+      grid-template-columns: repeat(5, 4px);
+      grid-template-rows: repeat(5, 4px);
+      gap: 1px;
+    }
+
+    .dino::before {
+      content: "";
+      display: block;
+      width: 100%;
+      height: 100%;
+      background:
+        forestgreen 4px 0,
+        forestgreen 8px 0,
+        forestgreen 12px 0,
+        forestgreen 0 4px,
+        forestgreen 4px 4px,
+        forestgreen 8px 4px,
+        forestgreen 12px 4px,
+        forestgreen 0 8px,
+        forestgreen 4px 8px,
+        forestgreen 8px 8px,
+        forestgreen 4px 12px,
+        forestgreen 8px 12px,
+        forestgreen 8px 16px;
+      background-repeat: no-repeat;
+    }
+
+    @keyframes moveRight {
+      from { left: -20px; }
+      to { left: 100vw; }
+    }
+  </style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="logo">
+    <a href="index.html">
+      <img src="images/blankgold44.png" alt="ALWStrong Logo">
+    </a>
+  </div>
+
+  <ul class="nav-links">
+    <li>
+        <ul class="nav-links">
+    <li>
+      <a href="signup.html" class="signup-btn">🎟️✨</a>
+    </li>
+    <li>
+    <li>
+
+      <a href="checkout.html" class="cart">
+        🛒  <span id="cart-count">0</span>
+      </a>
+    </li>
+  </ul>
+</nav>
+
+<section class="checkout">
+  <h2>🛒 KIT SHOP</h2>
+<p><em>Coming soon.</em></p>
+
+  <div id="cart-items"></div>
+
+  <div class="cart-summary">
+
+    <input type="text" id="discount" placeholder="Members discount code">
+    <button id="apply-discount">Apply Discount</button>
+    <p id="total">Total: $0</p>
+    <button id="place-order">Proceed to Payment</button>
+    <button id="clear-cart">Clear Cart</button>
+  </div>
+</section>
+
+<!-- Pixel Dinosaur Background -->
+<div id="dino-field"></div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+  const cartItemsDiv = document.getElementById("cart-items");
+  const totalDiv = document.getElementById("total");
+  const discountInput = document.getElementById("discount");
+  const cartCount = document.getElementById("cart-count");
+
+  function updateCartCount() {
+    if(cartCount) cartCount.textContent = cart.length;
+  }
+
+  function renderCart() {
+    cartItemsDiv.innerHTML = "";
+    let total = 0;
+
+    if (cart.length === 0) {
+      cartItemsDiv.innerHTML = "<p>Your cart is empty.</p>";
+      totalDiv.textContent = "Total: $0";
+      updateCartCount();
+      return;
+    }
+
+    cart.forEach((item, index) => {
+      total += item.price;
+      const div = document.createElement("div");
+      div.className = "cart-item";
+      div.innerHTML = `
+        <p>${item.name} — $${item.price.toFixed(2)}</p>
+        <button onclick="removeItem(${index})">Remove</button>
+      `;
+      cartItemsDiv.appendChild(div);
+    });
+
+    totalDiv.textContent = "Total: $" + total.toFixed(2);
+    updateCartCount();
+  }
+
+  window.removeItem = function(index){
+    cart.splice(index, 1);
+    localStorage.setItem("cart", JSON.stringify(cart));
+    renderCart();
+  }
+
+  // Apply discount code
+  const discountBtn = document.getElementById("apply-discount");
+  if(discountBtn){
+    discountBtn.addEventListener("click", () => {
+      const code = discountInput.value.trim();
+      let total = cart.reduce((sum, item) => sum + item.price, 0);
+
+      if(code.toUpperCase() === "TTMX26"){
+        total = total * 0.9;
+        alert("Discount applied! 10% off ✅");
+      } else {
+        alert("Invalid discount code ❌");
+      }
+
+      totalDiv.textContent = "Total: $" + total.toFixed(2);
+    });
+  }
+
+  // Clear cart inside checkout
+  const clearBtn = document.getElementById("clear-cart");
+  if(clearBtn){
+    clearBtn.addEventListener("click", () => {
+      localStorage.removeItem("cart");
+      cart = [];
+      renderCart();
+      alert("Cart cleared! 🛒");
+    });
+  }
+
+  // Proceed to WhatsApp checkout
+  document.getElementById("place-order").addEventListener("click", () => {
+    if(cart.length === 0){
+      alert("Your cart is empty!");
+      return;
+    }
+
+    let message = "🛒 *ALWSTRONG ORDER*\n\n";
+    let total = 0;
+
+    cart.forEach(item => {
+      message += `• ${item.name} — $${item.price.toFixed(2)}\n`;
+      total += item.price;
+    });
+
+    message += `\n*Total:* $${total.toFixed(2)}\n\n`;
+    message += "I’d like to place this order 💪";
+
+    const phoneNumber = "2348113388992";
+    const whatsappURL = "https://wa.me/" + phoneNumber + "?text=" + encodeURIComponent(message);
+
+    window.open(whatsappURL, "_blank");
+    localStorage.removeItem("cart");
+    cart = [];
+    renderCart();
+  });
+
+  // Pixel dinosaur animation
+  const field = document.getElementById("dino-field");
+  if (field) {
+    setInterval(() => {
+      const dino = document.createElement("div");
+      dino.className = "dino";
+      dino.style.top = Math.random() * 90 + "vh";
+      dino.style.animationDuration = 6 + Math.random() * 4 + "s";
+      field.appendChild(dino);
+      setTimeout(() => dino.remove(), 10000);
+    }, 800);
+  }
+
+  renderCart();
+});
+</script>
+<section class="hero">
+  <img src="images/blankgold44.png" alt="ALWStrong Logo" class="about-logo">
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Join ALWSTRONG</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Pixel Dinosaur Background -->
+<div id="dino-field"></div>
+
+<section class="signup">
+
+  <div class="logo">
+    <a href="index.html">
+      <img src="images/dlslogo1.png" alt="ALWStrong Logo">
+    </a>
+  </div>
+
+  <h2>Join the Greatest League!</h2>
+  <p><em>Become a champion today. 
+
+  <form
+    id="signupForm"
+    name="discover-now"
+    method="POST"
+    data-netlify="true"
+    netlify-honeypot="bot-field">
+
+    <input type="hidden" name="form-name" value="discover-now">
+
+    <p hidden>
+      <label>
+        Don’t fill this out:
+        <input name="bot-field">
+      </label>
+    </p>
+<input type="text" name="name" placeholder="Name" required>
+    <input type="text" name="name" placeholder="Team Name" required>
+    <input type="Team Rank" name="email" placeholder="Team Rank" required>
+    <input type="Whatsapp number" name="password" placeholder="Whatsapp / Contact Number" required>
+
+    <button type="submit">Join now</button>
+  </form>
+
+  <p id="successMessage" style="display:none; color:lightgreen; margin-top:15px;">
+    ✅ Thank you for joining DLS KINGS CUP! We’ll Contact you Once Accepted.
+  </p>
+<p class="terms">
+  By signing up, you agree to our 
+  <a href="rules.html">Rules</a>.
+  <p class="copyright">
+   © DLS26. Product of Firsttouchgames. All rights reserved.
+  </p>
+<li><a href="about.html" class="signup-btn">About</a></li></em></p>
+</section>
+</p>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("signupForm");
+  const successMessage = document.getElementById("successMessage");
+
+  if(form){
+    form.addEventListener("submit", () => {
+      successMessage.style.display = "block";
+    });
+  }
+
+  // Dinosaur animation
+  const field = document.getElementById("dino-field");
+  if (field) {
+    setInterval(() => {
+      const dino = document.createElement("div");
+      dino.className = "dino";
+      dino.style.top = Math.random() * 90 + "vh";
+      dino.style.animationDuration = 6 + Math.random() * 4 + "s";
+      field.appendChild(dino);
+      setTimeout(() => dino.remove(), 10000);
+    }, 800);
+  }
+});
+</script>
+
+</body>
+</html>
